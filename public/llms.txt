@@ -1,0 +1,29 @@
+# Jorge Enrique Gamboa Fuentes
+
+> Results-driven Senior Data Engineer and Enterprise Data / Integration Architect with over 12 years of experience designing and scaling secure, cloud-native data warehouses, ETL/ELT pipelines, and enterprise integrations across biotech, healthcare, and financial services.
+
+## Summary
+- **Location**: Boston, MA
+- **Role**: Senior Data Engineer & Enterprise Data / Integration Architect
+- **Experience**: 12+ years
+- **Specializations**: Cloud Data Warehousing & Migrations (Azure Synapse to Microsoft Fabric, BigQuery), ETL/ELT Pipelines (Azure Data Factory, AWS Glue, Airflow, Talend, Dataiku), Enterprise Integration & Automation (MuleSoft, Dell Boomi, Workato Administration), Governed AI Agents (Microsoft Copilot Studio, Model Context Protocol / MCP), and FDA GxP / HIPAA / NIST / SOC 2 / GDPR Compliance.
+- **Accolades**: 1st Place MIT Bitcoin Hackathon 2024 (Founder of *Lightning Bounties*); Judge, MIT Bitcoin Hackathon 2025.
+- **Education**: Master's in Data Science (Utica University); Bachelor's in Computer Science (UAEH).
+
+## Contact & Links
+- **Email**: enrique@metaverseprofessional.tech
+- **GitHub**: https://github.com/jegamboafuentes
+- **LinkedIn**: https://www.linkedin.com/in/jegamboafuentes/
+- **Medium Publications**: https://jegamboafuentes.medium.com/
+- **X (Twitter)**: https://x.com/JEGamboaFuentes
+- **Resume (PDF)**: /assets/aistudio/Enrique_Gamboa_Resume_V6_f73bffb6.pdf
+
+## Key Skills & Technologies
+- **Programming & Scripting**: Python, SQL, Bash, R, JavaScript, Java, C#/.NET (WCF).
+- **Data Engineering & Cloud**: Microsoft Azure, Azure Synapse, Microsoft Fabric, Azure Data Factory, AWS Glue, Google Cloud Functions, BigQuery, PostgreSQL, MS SQL Server, Airflow, Talend, Dataiku.
+- **Middleware, APIs & AI**: MuleSoft, Dell Boomi, Workato, Microsoft Copilot Studio, MCP Development, RESTful APIs, SOAP, Flask, Kafka, Akka, Zookeeper, Scikit-learn, TensorFlow, Power BI, Tableau, Looker Studio, Alteryx.
+- **Infrastructure, DevOps & Compliance**: Docker, Kubernetes, Terraform, GitHub Actions, Git, FDA GxP, HIPAA, NIST, SOC 2, GDPR.
+
+## Featured Projects & Writings
+- **Lightning Bounties**: Award-winning decentralized bounty platform recognized at MIT Bitcoin Hackathon 2024 (1st Place).
+- **Technical Articles & Publications on Medium**: Deep dives on cloud data engineering, modern AI pipelines, and enterprise data solutions at https://jegamboafuentes.medium.com/.
