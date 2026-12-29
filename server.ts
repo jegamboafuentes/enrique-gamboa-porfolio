@@ -31,6 +31,44 @@ function getBaseOrigin(req: express.Request): string {
   return host ? `${proto}://${host}` : "https://enriquegamboa.info";
 }
 
+function extractRssTag(itemXml: string, tag: string): string {
+  const escapedTag = tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const cdataMatch = new RegExp(
+    `<${escapedTag}><!\\[CDATA\\[([\\s\\S]*?)\\]\\]><\\/${escapedTag}>`
+  ).exec(itemXml);
+  if (cdataMatch) return cdataMatch[1];
+  const plainMatch = new RegExp(`<${escapedTag}>([\\s\\S]*?)<\\/${escapedTag}>`).exec(itemXml);
+  return plainMatch ? plainMatch[1] : "";
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)));
+}
+
+function extractFirstImageSrc(html: string): string | null {
+  const match = /<img\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(html);
+  const src = match ? (match[1] || match[2] || "").trim() : "";
+  return src || null;
+}
+
+function extractMediumSnippet(html: string): string {
+  const snippetMatch =
+    /<p\b[^>]*class="[^"]*medium-feed-snippet[^"]*"[^>]*>([\s\S]*?)<\/p>/i.exec(html);
+  const source = snippetMatch ? snippetMatch[1] : html;
+  const cleanText = decodeHtmlEntities(source.replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleanText) return "";
+  return cleanText.length > 150 ? `${cleanText.substring(0, 150)}...` : cleanText;
+}
+
 function injectPageMeta(html: string, pathname: string, origin: string): string {
   const tabId = resolveTabFromPath(pathname);
   const meta = PAGE_META[tabId];
@@ -251,12 +289,12 @@ async function startServer() {
         const itemContent = match[1];
         const titleMatch = /<title><!\[CDATA\[(.*?)\]\]><\/title>|<title>(.*?)<\/title>/.exec(itemContent);
         const title = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : "Untitled";
-        const contentMatch = /<content:encoded><!\[CDATA\[([\s\S]*?)\]\]><\/content:encoded>/.exec(itemContent);
-        const contentHtml = contentMatch ? contentMatch[1] : "";
-        const imgMatch = /<img[^>]+src="([^">]+)"/.exec(contentHtml);
-        const mainImage = imgMatch ? imgMatch[1] : null;
-        const cleanText = contentHtml.replace(/<[^>]+>/g, "").trim();
-        const description = cleanText.length > 150 ? cleanText.substring(0, 150) + "..." : cleanText;
+        // Medium sometimes omits <content:encoded> and only sends a teaser in <description>.
+        const contentHtml = extractRssTag(itemContent, "content:encoded");
+        const descriptionHtml = extractRssTag(itemContent, "description");
+        const articleHtml = contentHtml || descriptionHtml;
+        const mainImage = extractFirstImageSrc(contentHtml) || extractFirstImageSrc(descriptionHtml);
+        const description = extractMediumSnippet(articleHtml);
         const linkMatch = /<link>(.*?)<\/link>/.exec(itemContent);
         const link = linkMatch ? linkMatch[1] : "";
         const pubDateMatch = /<pubDate>(.*?)<\/pubDate>/.exec(itemContent);
@@ -292,13 +330,16 @@ async function startServer() {
           const jsonData = await fallbackRes.json();
           if (jsonData.status === "ok" && Array.isArray(jsonData.items)) {
             feedItems = jsonData.items.map((it: any) => {
-              const cleanText = (it.description || "").replace(/<[^>]+>/g, "").trim();
-              const description = cleanText.length > 150 ? cleanText.substring(0, 150) + "..." : cleanText;
-              const imgMatch = /<img[^>]+src="([^">]+)"/.exec(it.content || it.description || "");
-              const mainImage = it.thumbnail || (imgMatch ? imgMatch[1] : null);
+              const contentHtml = it.content || "";
+              const descriptionHtml = it.description || "";
+              const articleHtml = contentHtml || descriptionHtml;
+              const mainImage =
+                it.thumbnail ||
+                extractFirstImageSrc(contentHtml) ||
+                extractFirstImageSrc(descriptionHtml);
               return {
                 title: (it.title || "Untitled").trim(),
-                description,
+                description: extractMediumSnippet(articleHtml),
                 mainImage,
                 link: it.link || "",
                 categories: it.categories || [],
