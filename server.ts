@@ -161,6 +161,14 @@ async function startServer() {
     categories: string[];
     pubDate: string;
   }> = {
+    "34fab944e78d": {
+      title: "🚀 Our Epic Win at the MIT Bitcoin Hackathon 2024! 🎉",
+      description: "Our team built Lightning Bounties and won first place in Track 1 at the MIT Bitcoin Hackathon 2024, using GitHub Actions and the Lightning Network to reward open-source contributions.",
+      mainImage: "https://miro.medium.com/v2/resize:fit:1200/1*ABetlejazdTYsIvW-VeHEw.jpeg",
+      link: "https://jegamboafuentes.medium.com/our-epic-win-at-the-mit-bitcoin-hackathon-2024-34fab944e78d",
+      categories: ["bitcoin", "lightning-network", "mit-hackathon", "github-actions"],
+      pubDate: "2024-05-05T12:00:00.000Z",
+    },
     "51b23fdfc834": {
       title: "How I Programmed My Apple Watch ⌚to Automatically MINT an NFT with the Action Button 🌟",
       description: "In an era where technology seamlessly integrates into our lives, I’ve embarked on a fascinating project that combines Apple Shortcuts, Zapier, DALL-E 3, and Crossmint APIs...",
@@ -355,10 +363,23 @@ async function startServer() {
 
     // Step 2: Fetch Medium sitemap to discover all historical & future articles beyond the 10-post RSS cap
     const sitemapEntries: Array<{ loc: string; lastmod: string }> = [];
-    try {
-      const smRes = await fetch("https://jegamboafuentes.medium.com/sitemap/sitemap.xml", { headers: browserHeaders });
-      if (smRes.ok) {
+    const sitemapUrls = [
+      "https://jegamboafuentes.medium.com/sitemap/sitemap.xml",
+      "https://jegamboafuentes.medium.com/sitemap/sitemap.xml",
+    ];
+    for (const sitemapUrl of sitemapUrls) {
+      if (sitemapEntries.length > 0) break;
+      try {
+        const smRes = await fetch(sitemapUrl, { headers: browserHeaders });
+        if (!smRes.ok) {
+          console.warn(`Medium sitemap fetch failed for ${sitemapUrl}: ${smRes.status}`);
+          continue;
+        }
         const smXml = await smRes.text();
+        if (!smXml.includes("<urlset") && !smXml.includes("<url>")) {
+          console.warn(`Medium sitemap response for ${sitemapUrl} was not XML`);
+          continue;
+        }
         const urlRegex = /<url>([\s\S]*?)<\/url>/g;
         let match;
         while ((match = urlRegex.exec(smXml)) !== null) {
@@ -372,9 +393,9 @@ async function startServer() {
             }
           }
         }
+      } catch (err) {
+        console.warn(`Medium sitemap fetch failed for ${sitemapUrl}:`, err);
       }
-    } catch (err) {
-      console.warn("Medium sitemap fetch failed:", err);
     }
 
     // Step 3: Merge live RSS + verified archive + any newly aged-out sitemap URLs, deduplicated by Medium post ID
